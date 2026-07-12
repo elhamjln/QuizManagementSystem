@@ -13,30 +13,12 @@ class User(BaseModel):
     password_hash = Column(String(255), nullable=False)
     is_active = Column(Boolean, default=True)
 
-    roles = relationship(
-        "UserRole",
-        back_populates="user",
-        cascade="all, delete-orphan"
-    )
+    roles = relationship( "UserRole", back_populates="user", cascade="all, delete-orphan" )
 
-    teams = relationship(
-        "TeamMember",
-        back_populates="user",
-        cascade="all, delete-orphan"
-    )
+    teams = relationship( "TeamMember", back_populates="user", cascade="all, delete-orphan" )
 
-    audit_logs = relationship(
-        "AuditLog",
-        back_populates="user",
-        cascade="all, delete-orphan"
-    )
+    audit_logs = relationship( "AuditLog", back_populates="user", cascade="all, delete-orphan" )
 
-    created_questions = relationship(
-        "Question",
-        back_populates="creator"
-    )
+    created_questions = relationship( "Question", back_populates="creator", foreign_keys="Question.created_by", cascade="all, delete-orphan" )
 
-    created_contests = relationship(
-        "Contest",
-        back_populates="creator"
-    )
+    created_contests = relationship( "Contest", back_populates="creator", foreign_keys="Contest.created_by", cascade="all, delete-orphan" )

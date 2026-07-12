@@ -1,17 +1,11 @@
-from sqlalchemy import Column
-from sqlalchemy import Integer
-from sqlalchemy import String
-from sqlalchemy import Text
-from sqlalchemy import Boolean
-from sqlalchemy import ForeignKey
+from sqlalchemy import Column, Integer, String, Text, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
+
 from app.models.base_model import BaseModel
 
 
 class Question(BaseModel):
-
     __tablename__ = "questions"
-
 
     title = Column(String(255))
 
@@ -21,8 +15,12 @@ class Question(BaseModel):
 
     score = Column(Integer)
 
-    options = relationship(
-        "Option",
-        back_populates="question",
-        cascade="all, delete-orphan"
-    )
+    created_by = Column( Integer, ForeignKey("users.id"), nullable=False )
+
+    creator = relationship( "User", back_populates="created_questions", foreign_keys=[created_by] )
+
+    options = relationship( "Option", back_populates="question", cascade="all, delete-orphan" )
+
+    contests = relationship( "ContestQuestion", back_populates="question", cascade="all, delete-orphan" )
+
+    submissions = relationship( "Submission", back_populates="question", cascade="all, delete-orphan" )

@@ -1,19 +1,11 @@
-from sqlalchemy import Column
-from sqlalchemy import Integer
-from sqlalchemy import String
-from sqlalchemy import DateTime
-from sqlalchemy import Boolean
-
+from sqlalchemy import Column, Integer, String, DateTime, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
 
-from app.database.session import Base
+from app.models.base_model import BaseModel
 
 
-class Contest(Base):
-
+class Contest(BaseModel):
     __tablename__ = "contests"
-
-    id = Column(Integer, primary_key=True)
 
     title = Column(String(200), nullable=False)
 
@@ -25,13 +17,10 @@ class Contest(Base):
 
     is_active = Column(Boolean, default=False)
 
-    questions = relationship(
-        "ContestQuestion",
-        back_populates="contest",
-        cascade="all, delete-orphan"
-    )
-    leaderboard = relationship(
-    "Leaderboard",
-    back_populates="contest",
-    cascade="all, delete-orphan"
-)
+    created_by = Column( Integer, ForeignKey("users.id"), nullable=False )
+
+    creator = relationship( "User", back_populates="created_contests", foreign_keys=[created_by] )
+
+    questions = relationship( "ContestQuestion", back_populates="contest", cascade="all, delete-orphan" )
+
+    leaderboards = relationship( "Leaderboard", back_populates="contest", cascade="all, delete-orphan" )
