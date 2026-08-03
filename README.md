@@ -7,6 +7,11 @@ The project provides a complete RESTful API that allows administrators to manage
 The application follows a layered architecture and uses PostgreSQL as the primary database while implementing secure authentication with JWT.
 
 ---
+## API Preview
+
+![Swagger Documentation](images/swagger.png)
+
+---
 
 ## Features
 
