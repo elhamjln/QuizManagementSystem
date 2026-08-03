@@ -1,25 +1,40 @@
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
+from jose import jwt, JWTError
 
 from app.database.session import get_db
-from app.core.security import decode_access_token
-from app.repositories.user_repository import UserRepository
+from app.models.user import User
+from app.core.config import settings
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
+    token = request.cookies.get("access_token")
 
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated"
+        )
 
-def get_current_user( token: str = Depends(oauth2_scheme), db: Session = Depends(get_db) ):
+    try:
+        payload = jwt.decode(
+            token,
+            settings.JWT_SECRET_KEY,
+            algorithms=[settings.ALGORITHM]
+        )
+        username = payload.get("sub")
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token"
+        )
 
-    username = decode_access_token(token)
-
-    if not username:
-        raise HTTPException( status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token" )
-
-    user = UserRepository.get_by_username(db, username)
+    user = db.query(User).filter(User.username == username).first()
 
     if not user:
-        raise HTTPException( status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found" )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found"
+        )
 
     return user

@@ -9,6 +9,8 @@ from app.api.routes.contest_questions import router as contest_questions_router
 from app.api.routes.submissions import router as submissions_router
 from app.api.routes.options import router as options_router
 from app.api.routes.leaderboard import router as leaderboard_router
+from app.api.routes.judge_scores import router as judge_scores_router
+
 
 
 
@@ -29,3 +31,4 @@ app.include_router(contest_questions_router)
 app.include_router(submissions_router)
 app.include_router(options_router)
 app.include_router(leaderboard_router)
+app.include_router(judge_scores_router)
