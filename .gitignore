@@ -1,8 +1,8 @@
+# Environment
+.env
+
 # Virtual Environment
 venv/
-
-# Environment Variables
-.env
 
 # Python cache
 __pycache__/
@@ -14,6 +14,10 @@ __pycache__/
 
 # Database
 *.db
+
+# Archives
+*.zip
+*.rar
 
 # OS files
 .DS_Store
