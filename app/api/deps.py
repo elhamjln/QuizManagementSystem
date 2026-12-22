@@ -7,6 +7,14 @@ from app.models.user import User
 from app.core.config import settings
 
 
+def is_admin(user: User) -> bool:
+    """Authorization policy: the 'admin' role can manage users."""
+    return any(
+        user_role.role is not None and user_role.role.name.lower() == "admin"
+        for user_role in user.roles
+    )
+
+
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     token = request.cookies.get("access_token")
 
@@ -20,7 +28,7 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
         payload = jwt.decode(
             token,
             settings.JWT_SECRET_KEY,
-            algorithms=[settings.ALGORITHM]
+            algorithms=[settings.JWT_ALGORITHM]
         )
         username = payload.get("sub")
     except JWTError:
@@ -29,12 +37,27 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
             detail="Invalid token"
         )
 
-    user = db.query(User).filter(User.username == username).first()
-
-    if not user:
+    if not isinstance(username, str) or not username:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found"
+            detail="Invalid token subject"
+        )
+
+    user = db.query(User).filter(User.username == username).first()
+
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found or inactive"
         )
 
     return user
+
+
+def require_admin(current_user: User = Depends(get_current_user)) -> User:
+    if not is_admin(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin role required"
+        )
+    return current_user
